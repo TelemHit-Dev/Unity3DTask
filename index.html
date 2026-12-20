@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סיור וירטואלי באי</title>
+<meta name="claude:search" content="מטלה מונחית ביוניטי: בונים אי תלת מימדי עם Terrain, מבנה ב ProBuilder, מודלים מהאינטרנט ותאורה, ומסיירים בו בגוף ראשון. בדף יש לוח שרטוט לתכנון המפה, כרטיסי תחנות, סרטונים קצרים, דוגמאות תאורה וחומרים שמחליפים בלחיצה, ורשימת דרישות להגשה.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1b26);--ink:light-dark(#10222f,#e8f0f5);--mute:light-dark(#4d6272,#9db2c1);
+--sea:light-dark(#1d6fa5,#2a86c4);--sea2:light-dark(#0f4c75,#0a3350);--sand:light-dark(#f4ead0,#172836);--line:light-dark(#e2d2a6,#2c4252);
+--acc:#ff8a1f;--accink:light-dark(#b85400,#ffad5c);--card:light-dark(#ffffff,#132634);--ok:light-dark(#1f7a3a,#6fd58c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip;direction:rtl}
+h1,h2,h3{font-family:Rubik,Assistant,Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,6.5vw,56px);font-weight:800}
+h2{font-size:clamp(26px,3.6vw,34px);font-weight:700;margin-bottom:12px}
+h3{font-size:18px;font-weight:700;margin:18px 0 8px}
+p{margin:0 0 12px}
+a{color:var(--sea)}
+.en{direction:ltr;unicode-bidi:isolate}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+button{font:700 16px Assistant,Arial,sans-serif;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:linear-gradient(180deg,var(--sea2),var(--sea));color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,4vw,44px);align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.chips li{background:rgba(255,255,255,.15);border-radius:999px;padding:6px 14px;font-weight:600}
+.vid{position:relative;border-radius:14px;overflow:hidden;background:#0a2233;aspect-ratio:16/9;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.vid video,.vid img{width:100%;height:100%;display:block;object-fit:cover}
+.cap{position:absolute;inset-inline:12px;bottom:12px;display:flex;justify-content:center;pointer-events:none}
+.cap span{background:rgba(8,24,36,.82);color:#fff;font:600 15px/1.35 Assistant,Arial,sans-serif;padding:6px 14px;border-radius:999px;text-align:center}
+.cap span:empty{display:none}
+.vbtn{position:absolute;top:10px;inset-inline-start:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(8,24,36,.7);color:#fff !important;font-size:17px}
+.tag{position:absolute;top:12px;inset-inline-end:12px;background:var(--acc);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
+.rec{aspect-ratio:16/9;border:3px dashed var(--acc);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;background:color-mix(in srgb,var(--acc) 8%,var(--card));color:var(--accink)}
+.rec b{font:700 20px Rubik,Arial}
+.rec span{font-size:15px;color:var(--mute)}
+.recv{margin:0}.recv figcaption{font-weight:700;margin-top:6px;font-size:15px}
+.recv{grid-column:1/-1}.cap.below{position:static;justify-content:flex-start;margin-top:8px;min-height:34px}.cap.below span{background:var(--ink);color:var(--bg)}
+.vids{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;inset-inline:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:8px 14px;border-radius:999px;background:var(--sand);font-size:15px;min-height:40px;display:flex;align-items:center}
+.step:nth-of-type(even){background:var(--sand)}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.num{display:inline-flex;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font:800 20px Rubik,Arial;align-items:center;justify-content:center;margin-bottom:8px}
+ol.do{margin:0 0 12px;padding-inline-start:22px}
+ol.do li{margin-bottom:6px}
+ol.do li::marker{color:var(--accink);font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 14px}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}
+details[open] summary{color:var(--accink)}
+details>div{padding-bottom:12px}
+.more{font-size:15px;color:var(--mute);margin-top:12px}
+.more a{font-weight:600}
+.theme input{width:100%;font:700 22px Rubik,Assistant,Arial;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-bottom:8px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.sugg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:600;font-size:15px}
+.board{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.canvasBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+canvas{display:block;width:100%;aspect-ratio:8/5;border-radius:10px;touch-action:none;cursor:crosshair;background:#2f7fb3}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tools button{display:flex;align-items:center;gap:6px;border:2px solid transparent;background:var(--sand);border-radius:999px;padding:6px 12px;min-height:40px;font-size:15px}
+.tools button[aria-pressed=true]{border-color:var(--ink)}
+.tools i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.tools .sep{flex:1}
+.stations{display:grid;gap:10px;margin-bottom:10px}
+.st{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--acc);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}
+.st .n{grid-row:span 2;width:32px;height:32px;border-radius:50%;background:#1e88e5;color:#fff;font:800 16px Rubik,Arial;display:flex;align-items:center;justify-content:center}
+.st input,.st select{width:100%;font:16px Assistant,Arial;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.st input.name{font-weight:700}
+.addSt{width:100%;border:2px dashed var(--line);background:transparent;border-radius:10px;padding:10px;min-height:44px;color:var(--mute) !important}
+.hint{font-size:15px;color:var(--mute)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.keys div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:15px}
+kbd{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border-radius:9px;background:var(--sea);color:#fff;font:800 20px Rubik,Arial;box-shadow:0 4px 0 var(--sea2)}
+kbd.v{background:var(--acc);box-shadow:0 4px 0 #b85400}
+.picker{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.picker button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:40px;font-size:15px}
+.picker button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.exNote{min-height:3.2em}
+.mats{direction:ltr;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px;text-align:center;font-size:13px;color:var(--mute)}
+.mats span{direction:rtl}
+pre{direction:ltr;text-align:left;background:#0e1f2b;color:#dceaf3;border-radius:10px;padding:14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:0}
+.code{position:relative;margin-top:12px}
+.code button{position:absolute;top:6px;left:6px;border:0;border-radius:999px;padding:6px 14px;min-height:36px;font-size:14px;background:var(--acc);color:#fff}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0 14px}
+.sites a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}
+.sites a b{color:var(--sea);display:block}
+.sites a span{font-size:15px;color:var(--mute)}
+.final{background:var(--sea2);color:#fff}
+.final h3{color:#ffd08a}
+.req{list-style:none;padding:0;margin:0}
+.req li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
+.req input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--acc);cursor:pointer}
+.req label{cursor:pointer}
+.req input:checked+label{color:#b9d3e4;text-decoration:line-through;text-decoration-color:var(--acc)}
+.final details{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.final details[open] summary{color:#ffd08a}
+#doneMsg{font-weight:700;color:#ffd08a}
+.pbfig{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.pbfig svg{display:block;width:100%;height:auto;border-radius:10px}
+.pbfig figcaption{margin-top:10px}
+.vid.strip{aspect-ratio:16/5}.vid.strip img{object-position:50% 50%}
+.watch{display:inline-flex;align-items:center;gap:8px;margin:4px 0 12px;padding:10px 16px;min-height:44px;border-radius:999px;background:var(--sea);color:#fff !important;text-decoration:none;font-weight:700}.watch::before{content:"▶";font-size:13px}
+.matCards{direction:ltr;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}.matCards div{direction:rtl;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:15px}.matCards b{display:block;font-size:16px;margin-bottom:2px}
+.sun input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.sunVal{display:grid;gap:2px;margin-top:6px}.sunVal #sunDeg{font-weight:700}
+@media(max-width:860px){.matCards{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.hero .wrap,.cols,.board{grid-template-columns:minmax(0,1fr)}}
+
+/* עיצוב הקורס: אפור כהה, לבן וצהוב */
+:root{--bg:light-dark(#ffffff,#1f1f1f);--ink:light-dark(#333333,#ececec);--mute:light-dark(#666666,#b3b3b3);--dark:#3a3a3a;--dark2:#2c2c2c;
+--sea:light-dark(#333333,#ececec);--sea2:#2c2c2c;--sand:light-dark(#f1f3f5,#2a2a2a);--line:light-dark(#dee2e6,#444444);--acc:#F8C932;--accink:light-dark(#8a6a00,#F8C932);--card:light-dark(#ffffff,#262626)}
+body,h1,h2,h3,button,input,select,textarea{font-family:Assistant,"Segoe UI",Arial,sans-serif}
+h1{font-weight:800}h2{font-weight:800}
+.hero{background:var(--dark)}
+.hero .sub{color:#cfcfcf;font-size:18px;margin-top:10px}
+.chips li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+.bar{background:var(--bg)}
+.scroll a{background:var(--sand);color:var(--ink)}
+.scroll a:hover{background:var(--acc);color:#333}
+.step,.step:nth-of-type(even){background:var(--dark);padding:0 0 clamp(24px,3vw,40px)}
+.shead{background:var(--bg);border-bottom:12px solid light-dark(#dee2e6,#444444);padding-block:22px 16px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.shead .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.shead h2{margin:0;font-size:clamp(28px,4vw,40px)}
+.num{background:var(--acc);color:#333;margin:0;flex:none}
+.sbody{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-top:clamp(20px,3vw,32px)}
+.sbody>.wrap{background:var(--card);border-radius:4px;padding:clamp(18px,3vw,32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.vid{border-radius:4px;box-shadow:none;outline:3px solid var(--acc);outline-offset:-3px}
+.vid video,.vid img{border-radius:4px}
+.tag{background:var(--acc);color:#333}
+ol.do li::marker{color:var(--ink)}
+ul.arrow{list-style:none;padding:0}
+.watch{background:var(--dark);color:#fff !important}
+.watch::before{color:var(--acc)}
+.picker button[aria-pressed=true],.tools button[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.matCards div{border-top-color:var(--acc)}
+.st{border-inline-start-color:var(--acc)}
+.st .n{background:var(--dark)}
+kbd{background:var(--dark);box-shadow:0 4px 0 #111}
+kbd.v{background:var(--acc);color:#333;box-shadow:0 4px 0 #b8901a}
+.cap.below span{background:var(--dark);color:#fff}
+details{border-radius:4px}
+details[open] summary{color:var(--ink)}
+summary::marker{color:var(--accink)}
+.more a,a{color:light-dark(#2B6F8F,#7cc4e4)}
+.code button{background:var(--acc);color:#333}
+.sbody h2{font-size:28px;border-bottom:4px solid var(--acc);display:inline-block;padding-bottom:4px}
+footer{background:var(--dark2);color:#bbb}
+</style>
+</head>
+<body>
+
+
+<header class="hero band">
+<div class="wrap">
+<div>
+<h1>מטלה: סיור וירטואלי</h1>
+<p class="sub">תכנות אינטראקציה ואנימציה · שיעור 9</p>
+<ul class="chips"><li>Terrain</li><li>ProBuilder</li><li>מודלים מהאינטרנט</li><li>חומרים ואור</li><li>שחקן בגוף ראשון</li></ul>
+</div>
+<div class="vid" data-cap="tour">
+<video src="v/tour.mp4" poster="v/tour.jpg" muted loop playsinline preload="metadata"></video>
+<button class="vbtn" type="button" aria-label="הפעלה או עצירה">▶</button>
+<div class="cap"><span></span></div>
+</div>
+</div>
+</header>
+
+<nav class="bar" aria-label="שלבים">
+<div class="scroll">
+<a href="#plan">1 תכנון</a><a href="#keys">2 קיצורים</a><a href="#terrain">3 Terrain</a><a href="#probuilder">4 ProBuilder</a><a href="#models">5 מודלים</a><a href="#look">6 חומרים ותאורה</a><a href="#player">7 שחקן</a>
+</div>
+</nav>
+
+<main>
+
+<section class="step" id="plan">
+<header class="shead"><div class="in"><span class="num">1</span><h2>מתכננים את הסיור</h2></div></header>
+<div class="sbody">
+<div class="wrap">
+<div class="theme"><input id="theme" placeholder="בחרו נושא לעולם שלכם" aria-label="נושא העולם"></div>
+<div class="sugg" id="sugg">
+<button type="button">אי עם מגדלור</button><button type="button">כפר בהרים</button><button type="button">מקדש בג׳ונגל</button><button type="button">בסיס על הירח</button><button type="button">טירה ליד אגם</button>
+</div>
+<div class="board">
+<div class="canvasBox">
+<canvas id="map" width="800" height="500" aria-label="לוח שרטוט של מפת העולם"></canvas>
+<div class="tools" id="tools">
+<button type="button" data-tool="land" aria-pressed="true"><i style="background:#c9b27a"></i>יבשה</button>
+<button type="button" data-tool="grass" aria-pressed="false"><i style="background:#6b9a3c"></i>דשא</button>
+<button type="button" data-tool="rock" aria-pressed="false"><i style="background:#8d8a86"></i>הר</button>
+<button type="button" data-tool="sea" aria-pressed="false"><i style="background:#2f7fb3"></i>מים</button>
+<button type="button" data-tool="path" aria-pressed="false"><i style="background:#ff8a1f"></i>שביל</button>
+<button type="button" data-tool="stop" aria-pressed="false"><i style="background:#1e88e5"></i>תחנה</button>
+<span class="sep"></span>
+<button type="button" id="undo">ביטול</button>
+<button type="button" id="clear">ניקוי</button>
+</div>
+</div>
+<div>
+<h3 style="margin-top:0">התחנות בסיור</h3>
+<p class="hint">כל לחיצה עם כלי התחנה על המפה מוסיפה תחנה ממוספרת.</p>
+<div class="stations" id="stations"></div>
+<button type="button" class="addSt" id="addSt">הוספת תחנה</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="step" id="keys">
+<header class="shead"><div class="in"><span class="num">2</span><h2>קיצורים שכדאי להכיר</h2></div></header>
+<div class="sbody">
+<div class="wrap cols">
+<figure class="recv"><div class="vid big" data-cap="k_short">
+<video src="v/r_shortcuts.mp4" poster="v/r_shortcuts.jpg" muted loop playsinline controls preload="none"></video>
+</div><div class="cap below"><span></span></div><figcaption>קיצורים: W, F, Q, V, R ו T</figcaption></figure>
+<div>
+<div class="keys">
+<div><kbd>Q</kbd>יד: הזזת המבט</div>
+<div><kbd>W</kbd>הזזה</div>
+<div><kbd>E</kbd>סיבוב</div>
+<div><kbd>R</kbd>שינוי גודל</div>
+<div><kbd>F</kbd>מיקוד על האובייקט</div>
+<div><kbd class="v">V</kbd>החזיקו וגררו: נצמד לנקודה של משטח אחר</div>
+</div>
+<p class="hint" style="margin-top:12px">V שימושי במיוחד כדי להושיב בית על הקרקע או לחבר קיר לקיר בלי רווח.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="step" id="terrain">
+<header class="shead"><div class="in"><span class="num">3</span><h2>הקרקע</h2></div></header>
+<div class="sbody">
+<div class="wrap">
+<div class="vids">
+<figure class="recv"><div class="vid big" data-cap="k_starter">
+<video src="v/r_starter.mp4" poster="v/r_starter.jpg" muted loop playsinline controls preload="none"></video>
+</div><div class="cap below"><span></span></div><figcaption>התקנת Terrain Sample Asset Pack</figcaption></figure>
+<figure class="recv"><div class="vid big" data-cap="k_sculpt">
+<video src="v/r_sculpt.mp4" poster="v/r_sculpt.jpg" muted loop playsinline controls preload="none"></video>
+</div><div class="cap below"><span></span></div><figcaption>פיסול: Raise or Lower ו Smooth Height</figcaption></figure>
+<figure class="recv"><div class="vid big" data-cap="k_paint">
+<video src="v/r_paint.mp4" poster="v/r_paint.jpg" muted loop playsinline controls preload="none"></video>
+</div><div class="cap below"><span></span></div><figcaption>שכבות וצביעה: Paint Texture</figcaption></figure>
+<div class="vid" data-cap="terrain">
+<video src="v/terrain.mp4" poster="v/terrain.jpg" muted loop playsinline preload="none"></video>
+<button class="vbtn" type="button" aria-label="הפעלה או עצירה">▶</button>
+<span class="tag">התוצאה</span>
+<div class="cap"><span></span></div>
+</div>
+</div>
+<div class="cols" style="margin-top:18px">
+<ol class="do">
+<li>מתקינים את <b>Terrain Sample Asset Pack</b> מה Asset Store: <span class="en">Add to My Assets</span>, ואז ב Package Manager תחת <span class="en">My Assets</span> לוחצים Download ו Import.</li>
+<li>יוצרים <span class="en">GameObject &gt; 3D Object &gt; Terrain</span>, וב Set Height לוחצים Flatten All בגובה 5.</li>
+<li>מפסלים הר, חופרים חוף עם Shift, ומחליקים עם Smooth Height. משאירים אזור שטוח לבית.</li>
+<li>ב Paint Texture מוסיפים שלוש שכבות לפחות (חול, דשא, סלע) וצובעים.</li>
+<li>שותלים עצים, ומשאירים את השביל מהתכנון פנוי.</li>
+</ol>
+<div>
+<details><summary>המכחול לא עושה כלום</summary><div>בדקו שה Terrain נבחר ושבחרתם כלי ב Inspector. Opacity נמוך מדי כמעט לא משנה כלום.</div></details>
+<details><summary>האי ענק או זעיר</summary><div>ב Terrain Settings משנים רוחב ואורך. לסיור רגלי מספיק בערך 200 על 200.</div></details>
+<a class="watch" href="https://www.youtube.com/watch?v=DbJB9534PZQ&amp;t=16s">סרטון הדרכה: Terrain</a>
+<p class="more">להרחבה: <a href="https://learn.unity.com/tutorial/working-with-the-terrain-editor-1">Working with the Terrain Editor</a> ב Unity Learn</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="step" id="probuilder">
+<header class="shead"><div class="in"><span class="num">4</span><h2>מבנה עם ProBuilder</h2></div></header>
+<div class="sbody">
+<div class="wrap">
+<div class="vids">
+<figure class="recv"><div class="vid big" data-cap="k_pbinstall">
+<video src="v/r_pbinstall.mp4" poster="v/r_pbinstall.jpg" muted loop playsinline controls preload="none"></video>
+</div><div class="cap below"><span></span></div><figcaption>התקנת ProBuilder</figcaption></figure>
+<figure class="recv"><div class="vid big" data-cap="k_pb">
+<video src="v/r_probuilder.mp4" poster="v/r_probuilder.jpg" muted loop playsinline controls preload="none"></video>
+</div><div class="cap below"><span></span></div><figcaption>Cube ו Door מתפריט GameObject</figcaption></figure>
+<div class="vid" data-cap="probuilder">
+<video src="v/probuilder.mp4" poster="v/probuilder.jpg" muted loop playsinline preload="none"></video>
+<button class="vbtn" type="button" aria-label="הפעלה או עצירה">▶</button>
+<span class="tag">התוצאה</span>
+<div class="cap"><span></span></div>
+</div>
+</div>
+<div class="cols" style="margin-top:18px">
+<ol class="do">
+<li>מתקינים ProBuilder ב Package Manager. ביוניטי 6 אין חלון ProBuilder: הצורות נמצאות ב <span class="en">GameObject &gt; ProBuilder</span>.</li>
+<li>רצפה וקירות מ Cube, וצורת Door במקום קיר אחד.</li>
+<li>Stairs לגג או לבמה, והכל תחת Empty בשם Room.</li>
+</ol>
+<div>
+
+<details><summary>השחקן לא עובר בדלת</summary><div>הפתח צריך להיות גבוה מ 2 ורחב מ 1, אחרת ה Character Controller נתקע.</div></details>
+<a class="watch" href="https://www.youtube.com/watch?v=Bfl-V-39JlU">סרטון הדרכה: ProBuilder</a>
+<p class="more">להרחבה: <a href="https://learn.unity.com/pathway/creative-core/unit/prototyping/tutorial/enhance-your-prototype-with-probuilder-3">Enhance your prototype with ProBuilder</a> ב Unity Learn</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="step" id="models">
+<header class="shead"><div class="in"><span class="num">5</span><h2>מודלים מהאינטרנט</h2></div></header>
+<div class="sbody">
+<div class="wrap cols">
+<div>
+<figure class="recv"><div class="vid big" data-cap="k_asset">
+<video src="v/r_assetstore.mp4" poster="v/r_assetstore.jpg" muted loop playsinline controls preload="none"></video>
+</div><div class="cap below"><span></span></div><figcaption>מה Asset Store אל הסצנה</figcaption></figure>
+<div class="vid" data-cap="models" style="margin-top:14px">
+<video src="v/models.mp4" poster="v/models.jpg" muted loop playsinline preload="none"></video>
+<button class="vbtn" type="button" aria-label="הפעלה או עצירה">▶</button>
+<div class="cap"><span></span></div>
+</div>
+</div>
+<div>
+<a class="watch" href="https://vimeo.com/1174301791/c1aee36a68">סרטון הדרכה: ייבוא מודלים</a>
+<div class="sites">
+<a href="https://assetstore.unity.com/3d"><b>Unity Asset Store</b><span>מסננים ל Free</span></a>
+<a href="https://sketchfab.com/3d-models?features=downloadable"><b>Sketchfab</b><span>Downloadable, בפורמט FBX</span></a>
+<a href="https://poly.pizza"><b>Poly Pizza</b><span>מודלים פשוטים וחמודים</span></a>
+<a href="https://kenney.nl/assets"><b>Kenney</b><span>חבילות בסגנון אחיד</span></a>
+</div>
+<ol class="do">
+<li>מורידים FBX או OBJ, ואם זה zip מחלצים קודם.</li>
+<li>גוררים לתיקייה Models ומשם לסצנה.</li>
+<li>בודקים גודל ליד הבית ומתקנים Scale.</li>
+</ol>
+<details><summary>המודל לבן או ורוד</summary><div>ב Inspector, בלשונית Materials, לוחצים Extract Materials. אם הוא ורוד, מחליפים את ה Shader ל <span class="en">Universal Render Pipeline/Lit</span>.</div></details>
+<details><summary>הורדתי GLB</summary><div>יוניטי לא פותח אותו בלי חבילה נוספת. בוחרים FBX באתר.</div></details>
+</div>
+</div>
+</div>
+</section>
+
+<section class="step" id="look">
+<header class="shead"><div class="in"><span class="num">6</span><h2>חומרים</h2></div></header>
+<div class="sbody">
+<div class="wrap">
+<div class="vid strip"><img src="ex/materials6.jpg" alt="שישה כדורים עם חומרים שונים"></div>
+<div class="matCards">
+<div><b>צבע</b>ב Base Map בוחרים את הצבע הבסיסי של החומר.</div>
+<div><b>Metallic</b>כמה החומר מתנהג כמו מתכת: משקף את הסביבה ונראה כהה יותר.</div>
+<div><b>Smoothness</b>כמה המשטח חלק. גבוה: ברק חד כמו פלסטיק מבריק. נמוך: מט.</div>
+<div><b>טקסטורה</b>תמונה שנפרסת על המשטח. גוררים אותה לריבוע שליד Base Map.</div>
+<div><b>Normal Map</b>תמונה סגולה שמוסיפה בליטות ושקעים בלי לשנות את הצורה. גוררים אותה לריבוע שליד Normal Map.</div>
+<div><b>Emission</b>החומר זוהר בעצמו, גם בחושך. מסמנים Emission ובוחרים צבע חזק.</div>
+</div>
+<div class="cols" style="margin-top:20px;align-items:center">
+<div class="vid"><img src="ex/normal_compare.jpg" alt="אותה טקסטורה של סלע, משמאל בלי Normal Map ומימין עם Normal Map"></div>
+<div>
+<h3 style="margin-top:0">טקסטורה לבד מול טקסטורה עם Normal Map</h3>
+<p>משמאל רק Base Map, והסלע נראה כמו תמונה מודבקת. מימין אותה תמונה עם Normal Map, והאור יוצר צללים קטנים על כל אבן.</p>
+<p class="hint">טקסטורות טובות מגיעות בדרך כלל בזוג: BaseColor ו Normal. אם יוניטי מציג אזהרה ליד ה Normal Map, לוחצים Fix Now.</p>
+</div>
+</div>
+<p class="hint" style="margin-top:12px">יוצרים חומר ב <span class="en">Create &gt; Material</span> וגוררים אותו על האובייקט. צריך ארבעה Materials לפחות, אחד מהם עם טקסטורה.</p>
+
+<h2 style="margin-top:36px">תאורה</h2>
+<div class="cols">
+<div>
+<div class="vid"><img id="exImg" src="ex/light_night_all.jpg" alt="הבית בלילה עם כל האורות"></div>
+<div class="picker" id="pickTime" aria-label="שעה">
+<button type="button" data-v="day" aria-pressed="false">צהריים</button><button type="button" data-v="sunset" aria-pressed="false">שקיעה</button><button type="button" data-v="night" aria-pressed="true">לילה</button>
+</div>
+<div class="picker" id="pickFx" aria-label="תאורה">
+<button type="button" data-v="none" aria-pressed="false">רק השמש</button><button type="button" data-v="point" aria-pressed="false">Point Light</button><button type="button" data-v="spot" aria-pressed="false">Spot Light</button><button type="button" data-v="emission" aria-pressed="false">Emission</button><button type="button" data-v="all" aria-pressed="true">הכל ביחד</button>
+</div>
+<p class="exNote" id="exNote"></p>
+</div>
+<div>
+<div class="vid"><img id="sunImg" src="ex/sun_40.jpg" alt="הבית עם שמש בזווית 40 מעלות"></div>
+<label for="sunRange" class="hint" style="display:block;margin-top:10px">זווית השמש: גררו כדי לסובב את ה Directional Light סביב ציר X</label>
+<input type="range" id="sunRange" min="0" max="5" step="1" value="2">
+<div class="sunVal"><span id="sunDeg">Rotation X: 40</span><span id="sunTxt"></span></div>
+<ol class="do" style="margin-top:14px">
+<li>מסובבים את ה Directional Light לשעה שמתאימה לעולם שלכם.</li>
+<li>מוסיפים שני אורות לפחות שמדגישים מקומות בסיור.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="step" id="player">
+<header class="shead"><div class="in"><span class="num">7</span><h2>המצלמה היא השחקן</h2></div></header>
+<div class="sbody">
+<div class="wrap cols">
+<div>
+<div class="vid" data-cap="walk">
+<video src="v/tour.mp4" poster="v/tour.jpg" muted loop playsinline preload="none"></video>
+<button class="vbtn" type="button" aria-label="הפעלה או עצירה">▶</button>
+<div class="cap"><span></span></div>
+</div>
+
+</div>
+<div>
+<ol class="do">
+<li>ל Main Camera מוסיפים <b>Character Controller</b>.</li>
+<li>ב Character Controller קובעים Height 1.8, וב Center את Y למינוס 0.8, כדי שהמצלמה תהיה בגובה העיניים והרגליים על הקרקע.</li>
+<li>מוסיפים <b>Player Input</b> עם InputSystem_Actions ו Default Map: Player.</li>
+<li>כותבים קוד לתנועה.</li>
+</ol>
+<details><summary>המצלמה נופלת דרך הקרקע</summary><div>מקמו אותה קצת מעל ה Terrain בהתחלה, ובדקו שה Center של ה Character Controller מתחת למצלמה.</div></details>
+<details><summary>לא עולים במדרגות</summary><div>הגדילו את Step Offset, למשל ל 0.4.</div></details>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+
+
+
+<script>
+{
+const caps = {
+  k_short: [[0,"W: הזזה על הצירים"],[2,"F: מיקוד על האובייקט"],[3,"Q: הזזת המבט"],[5,"מקש ימני וגרירה: סיבוב המבט"],[7,"W: הזזה לאורך ציר Y"],[12,"V: הצמדה לנקודה במשטח"],[15,"R: שינוי גודל"],[18,"T: מתיחה בעזרת מלבן"]],
+  k_starter: [[0,"Window > Package Management > Package Manager"],[4.5,"My Assets: Terrain Sample"],[6.5,"Import"],[7.5,"אזהרה על חבילות: Install/Upgrade"],[10.5,"מייבאים"],[15,"החבילה בתיקיית Assets"]],
+  k_sculpt: [[0,"GameObject > 3D Object > Terrain"],[3.5,"Raise or Lower Terrain"],[6,"מציירים הרים"],[29,"מחליפים צורת מכחול"],[35,"Terrain Settings: גודל וגובה"],[38.5,"ממשיכים לפסל"],[47,"Smooth Height: מחליקים"]],
+  k_paint: [[0,"בוחרים Paint Texture"],[3,"Add Layer: בוחרים שכבה"],[6,"השכבה הראשונה מכסה הכל"],[19,"שכבה שנייה: צובעים חול"],[27,"שכבה שלישית: דשא"],[31,"צובעים דשא על ההרים"]],
+  k_pbinstall: [[0,"Window > Package Management > Package Manager"],[4,"Unity Registry"],[8,"מחפשים ProBuilder ומתקינים"]],
+  k_pb: [[0,"GameObject > ProBuilder > Cube"],[11,"מזיזים ומשנים גודל"],[17,"GameObject > ProBuilder > Door"],[22,"ממקמים את הדלת"]],
+  k_asset: [[0,"Asset Store: מחפשים מודל חינמי"],[9,"Add to My Assets"],[18,"Open in Unity"],[22,"Download ואז Import"],[39,"התיקייה החדשה ב Project"],[45,"גוררים את העץ לסצנה"]],
+  tour: [[0,"מתחילים על החוף"],[2.5,"תחנה 1: הבית"],[5.2,"בתוך החדר"],[7,"השביל אל ההר"],[9.3,"תחנה 2: מרגלות ההר"],[12.2,"לכיוון הים"],[14.4,"תחנה 3: המגדלור"]],
+  walk: [[0,"המצלמה בגובה העיניים, בתחילת השביל"],[2.5,"נכנסים מהדלת"],[5.2,"ה Character Controller עוצר בקירות"],[7,"עולים במדרון"],[12.2,"ממשיכים לתחנה הבאה"]],
+  terrain: [[0,"Flatten All בגובה 5"],[0.7,"Raise or Lower: הר"],[3.3,"Shift: חופרים חוף"],[5.3,"Smooth ואזור שטוח"],[6.6,"Paint Texture: חול, דשא, סלע"],[9,"Paint Trees"]],
+  probuilder: [[0,"Cube שטוח: רצפה"],[1.3,"Cube מתוח: קירות"],[4.3,"Door במקום קיר"],[5.2,"מדף בולט מהקיר"],[6.6,"Stairs"],[7.6,"גג"]],
+  uipaint: [[0,"Paint Texture נבחר ב Inspector"],[2.2,"שכבה ראשונה: מכסה את כל הקרקע"],[4.2,"שכבה שנייה: Grass"],[5.2,"צובעים עם המכחול"],[9.4,"שכבה שלישית: Rock"],[10.4,"צובעים שביל סלעים"]],
+  models: [[0,"המודל נכנס לסצנה"],[0.9,"גדול מדי"],[2.2,"מקטינים Scale"],[4.2,"בגודל הנכון"]]
+};
+const vids = [...document.querySelectorAll('.vid[data-cap]')];
+for (const v of vids) {
+  const video = v.querySelector('video'), btn = v.querySelector('.vbtn'), span = v.querySelector('.cap span') || v.parentElement.querySelector('.cap span');
+  const list = caps[v.dataset.cap] || [];
+  const sync = () => { let txt = ''; for (const [t, s] of list) if (video.currentTime >= t) txt = s; if (span.textContent !== txt) span.textContent = txt; if (btn) btn.textContent = video.paused ? '▶' : '❚❚'; };
+  video.addEventListener('timeupdate', sync); video.addEventListener('play', sync); video.addEventListener('pause', sync);
+  if (!btn) video.addEventListener('pause', () => { if (!video.ended && document.visibilityState === 'visible' && v.dataset.auto !== '1') v.dataset.user = 'paused'; });
+  if (btn) btn.addEventListener('click', () => { if (video.paused) { delete v.dataset.user; video.play().catch(() => {}); } else { v.dataset.user = 'paused'; video.pause(); } });
+  sync();
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const vio = new IntersectionObserver(es => { for (const e of es) { const video = e.target.querySelector('video'); if (e.isIntersecting && e.intersectionRatio > 0.5) { if (e.target.dataset.user !== 'paused') video.play().catch(() => {}); } else { e.target.dataset.auto = '1'; video.pause(); delete e.target.dataset.auto; } } }, { threshold: [0, 0.5, 1] });
+  vids.forEach(v => vio.observe(v));
+}
+
+const KEY = 'l9-tour-v2';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const theme = document.getElementById('theme');
+theme.value = store.theme || '';
+theme.addEventListener('input', () => { store.theme = theme.value; save(); });
+for (const b of document.querySelectorAll('#sugg button')) b.addEventListener('click', () => { theme.value = b.textContent; store.theme = theme.value; save(); });
+
+const cv = document.getElementById('map'), ctx = cv.getContext('2d');
+const COLORS = { land: '#c9b27a', grass: '#6b9a3c', rock: '#8d8a86', sea: '#2f7fb3', path: '#ff8a1f' };
+const SIZE = { land: 46, grass: 34, rock: 30, sea: 46, path: 8 };
+let tool = 'land', strokes = Array.isArray(store.strokes) ? store.strokes : [], cur = null;
+const stops = () => strokes.filter(s => s.t === 'stop');
+function draw() {
+  ctx.fillStyle = COLORS.sea; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  let n = 0;
+  for (const s of strokes) {
+    if (s.t === 'stop') {
+      n++; const [x, y] = s.p[0];
+      ctx.setLineDash([]); ctx.fillStyle = '#1e88e5'; ctx.beginPath(); ctx.arc(x, y, 17, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 18px Rubik, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), x, y + 1);
+      continue;
+    }
+    ctx.strokeStyle = COLORS[s.t]; ctx.lineWidth = SIZE[s.t];
+    ctx.setLineDash(s.t === 'path' ? [16, 12] : []);
+    ctx.beginPath(); s.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    if (s.p.length === 1) ctx.lineTo(s.p[0][0] + 0.1, s.p[0][1]);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if (!strokes.length) { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '600 24px Assistant, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ציירו כאן את המפה: יבשה, הר, שביל ותחנות', cv.width / 2, cv.height / 2); }
+}
+const pos = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * cv.width), Math.round((e.clientY - r.top) / r.height * cv.height)]; };
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  if (tool === 'stop') { strokes.push({ t: 'stop', p: [pos(e)] }); syncStations(); commit(); return; }
+  cur = { t: tool, p: [pos(e)] }; strokes.push(cur); draw();
+});
+cv.addEventListener('pointermove', e => { if (!cur) return; const p = pos(e), l = cur.p[cur.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 3) { cur.p.push(p); draw(); } });
+const end = () => { if (cur) { cur = null; commit(); } };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+function commit() { store.strokes = strokes; save(); draw(); }
+for (const b of document.querySelectorAll('#tools [data-tool]')) b.addEventListener('click', () => {
+  tool = b.dataset.tool; for (const o of document.querySelectorAll('#tools [data-tool]')) o.setAttribute('aria-pressed', String(o === b));
+});
+document.getElementById('undo').addEventListener('click', () => { strokes.pop(); commit(); });
+document.getElementById('clear').addEventListener('click', () => { strokes = []; commit(); });
+
+store.st = Array.isArray(store.st) ? store.st : [];
+const box = document.getElementById('stations');
+function syncStations() { const n = Math.max(stops().length, 3); let grew = false; while (store.st.length < n) { store.st.push({ n: '', w: '', l: 0 }); grew = true; } if (grew || !box.children.length) renderStations(); }
+function renderStations() {
+  box.innerHTML = '';
+  store.st.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'st';
+    const num = document.createElement('span'); num.className = 'n'; num.textContent = i + 1;
+    const nm = document.createElement('input'); nm.className = 'name'; nm.id = 'st-n-' + i; nm.placeholder = 'שם התחנה'; nm.value = s.n; nm.setAttribute('aria-label', 'שם תחנה ' + (i + 1));
+    const w = document.createElement('input'); w.id = 'st-w-' + i; w.placeholder = 'מה רואים שם?'; w.value = s.w; w.setAttribute('aria-label', 'מה רואים בתחנה ' + (i + 1));
+    nm.oninput = () => { s.n = nm.value; save(); }; w.oninput = () => { s.w = w.value; save(); };
+    d.append(num, nm, w); box.append(d);
+  });
+}
+document.getElementById('addSt').addEventListener('click', () => { store.st.push({ n: '', w: '', l: 0 }); save(); renderStations(); });
+syncStations(); draw();
+
+const notes = {
+  none: 'רק ה Directional Light. בלילה כמעט לא רואים כלום, ולכן צריך אורות נוספים.',
+  point: 'Point Light בפנס ליד הדלת: מאיר עיגול לכל הכיוונים. Range קובע כמה רחוק.',
+  spot: 'Spot Light מעל הדלת: אלומה בצורת חרוט שמכוונת למקום אחד. Spot Angle קובע כמה רחבה.',
+  emission: 'Emission בחומר של המנורות: הן נראות זוהרות, אבל לא מאירות את מה שסביבן.',
+  all: 'הכל ביחד: Emission כדי שהמנורה תיראה דולקת, ו Point או Spot כדי שהיא באמת תאיר.'
+};
+let exT = 'night', exF = 'all';
+const exImg = document.getElementById('exImg'), exNote = document.getElementById('exNote');
+function showEx() { exImg.src = 'ex/light_' + exT + '_' + exF + '.jpg'; exNote.textContent = notes[exF]; }
+function picker(id, setv) { const bs = [...document.querySelectorAll('#' + id + ' button')]; for (const b of bs) b.addEventListener('click', () => { bs.forEach(o => o.setAttribute('aria-pressed', String(o === b))); setv(b.dataset.v); showEx(); }); }
+picker('pickTime', v => exT = v); picker('pickFx', v => exF = v); showEx();
+for (const t of ['day', 'sunset', 'night']) for (const f of ['none', 'point', 'spot', 'emission', 'all']) { const im = new Image(); im.src = 'ex/light_' + t + '_' + f + '.jpg'; }
+
+
+const SUN = [[85,'צהריים: צל קצר ממש מתחת לחפצים'],[60,'בוקר מאוחר: צל קצר'],[40,'אחר הצהריים: צל באורך בינוני'],[20,'לפני שקיעה: צללים ארוכים'],[8,'שקיעה: צללים ארוכים מאוד. צבע כתום ב Color משלים את האווירה'],[-5,'מתחת לאופק: השמש לא מאירה, צריך אורות אחרים']];
+const sr = document.getElementById('sunRange'), sImg = document.getElementById('sunImg'), sDeg = document.getElementById('sunDeg'), sTxt = document.getElementById('sunTxt');
+const sunShow = () => { const [d, t] = SUN[+sr.value]; sImg.src = 'ex/sun_' + (d < 0 ? 'm' + (-d) : d) + '.jpg'; sImg.alt = 'שמש בזווית ' + d; sDeg.textContent = 'Rotation X: ' + (d < 0 ? 'מינוס ' + (-d) : d); sTxt.textContent = t; };
+sr.addEventListener('input', sunShow); sunShow();
+SUN.forEach(([d]) => { const im = new Image(); im.src = 'ex/sun_' + (d < 0 ? 'm' + (-d) : d) + '.jpg'; });
+
+
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.copy).textContent;
+  const ok = () => { b.textContent = 'הועתק'; setTimeout(() => b.textContent = 'העתקה', 1500); }, bad = () => { b.textContent = 'סמנו והעתיקו'; };
+  try { navigator.clipboard.writeText(t).then(ok, bad); } catch (e) { bad(); }
+});
+}
+</script>
+
+</body>
+</html>
